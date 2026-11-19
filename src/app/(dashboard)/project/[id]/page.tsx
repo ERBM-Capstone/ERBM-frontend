@@ -189,9 +189,10 @@ export default function ProjectInformationPage() {
           <AdvanceSection
             title="คำขอเงินทดรอง (Pending Request)"
             advances={pendingAdvances}
+            isPc={user?.role_code === "PC"}
             action={canCreateAdvance ? <button type="button" className="btn-primary" onClick={() => setIsCreateAdvanceOpen(true)}><LuPlus size={17} aria-hidden />สร้างเงินทดรองจ่าย</button> : undefined}
           />
-          <AdvanceSection title="ประวัติเงินทดรอง (Advance History)" advances={advanceHistory} />
+          <AdvanceSection title="ประวัติเงินทดรอง (Advance History)" advances={advanceHistory} isPc={user?.role_code === "PC"} />
           {isCreateAdvanceOpen && <CreateAdvanceDialog projectId={project.id} onClose={() => setIsCreateAdvanceOpen(false)} onCreated={(advanceId, submitted, submitError) => { setIsCreateAdvanceOpen(false); setSuccessMessage(submitError ? `บันทึกฉบับร่างแล้ว แต่ส่งไม่สำเร็จ: ${submitError} เปิดรายละเอียดเพื่อส่งอีกครั้งได้` : submitted ? `บันทึกและส่งคำขอ ${advanceId} ให้ PM แล้ว` : `สร้างคำขอ ${advanceId} เป็นฉบับร่างแล้ว`); setReloadVersion((version) => version + 1); }} />}
         </>
       ) : null}
@@ -208,7 +209,7 @@ function ProjectField({ label, value }: { label: string; value: string }) {
   );
 }
 
-function AdvanceSection({ title, advances, action }: { title: string; advances: AdvanceListItem[]; action?: React.ReactNode }) {
+function AdvanceSection({ title, advances, action, isPc }: { title: string; advances: AdvanceListItem[]; action?: React.ReactNode; isPc: boolean }) {
   return (
     <section className="space-y-4" aria-label={title}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
@@ -231,7 +232,7 @@ function AdvanceSection({ title, advances, action }: { title: string; advances: 
               </tr>
             </thead>
             <tbody>
-              {advances.map((advance) => <AdvanceRow key={advance.id} advance={advance} />)}
+              {advances.map((advance) => <AdvanceRow key={advance.id} advance={advance} isPc={isPc} />)}
             </tbody>
           </table>
         </div>
@@ -330,10 +331,10 @@ function CreateAdvanceDialog({ projectId, onClose, onCreated }: { projectId: num
   );
 }
 
-function AdvanceRow({ advance }: { advance: AdvanceListItem }) {
+function AdvanceRow({ advance, isPc }: { advance: AdvanceListItem; isPc: boolean }) {
   return (
     <tr className="border-t border-border transition-colors hover:bg-surface/50">
-      <td className="whitespace-nowrap px-4 py-5 font-medium"><Link href={`/advance/${advance.id}`} className="text-accent hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary" aria-label={`ดูรายละเอียดคำขอ ${advance.advance_code}`}>{advance.advance_code}</Link></td>
+      <td className="whitespace-nowrap px-4 py-5 font-medium"><Link href={advance.status === "ACTIVE" && isPc ? `/advance/${advance.id}/expenses` : `/advance/${advance.id}`} className="text-accent hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary" aria-label={advance.status === "ACTIVE" && isPc ? `บันทึกค่าใช้จ่ายของ ${advance.advance_code}` : `ดูรายละเอียดคำขอ ${advance.advance_code}`}>{advance.advance_code}</Link></td>
       <td className="px-4 py-5 text-text-secondary">{advance.requester.first_name} {advance.requester.last_name}</td>
       <td className="whitespace-nowrap px-4 py-5 font-medium tabular-nums">{formatAmount(advance.amount)}</td>
       <td className="px-4 py-5"><AdvanceStatus status={advance.status} /></td>
