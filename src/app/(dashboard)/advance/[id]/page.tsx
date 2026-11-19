@@ -236,7 +236,12 @@ export default function AdvanceDetailPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       const result = await response.json().catch(() => { throw new Error("ระบบส่งผลการยืนยันจ่ายกลับมาไม่ถูกต้อง"); });
-      if (!response.ok) throw new Error(result.message ?? "ยืนยันการจ่ายเงินไม่สำเร็จ");
+      if (!response.ok) {
+        const message = result.message === "project already has an ACTIVE advance"
+          ? "โครงการนี้มีเงินทดรองที่กำลังใช้งานอยู่แล้ว กรุณาปิดรายการนั้นก่อนยืนยันการจ่ายรายการใหม่"
+          : result.message ?? "ยืนยันการจ่ายเงินไม่สำเร็จ";
+        throw new Error(message);
+      }
       setAdvance(result.data as AdvanceDetail);
       setNotice("ยืนยันการจ่ายเงินแล้ว สถานะเปลี่ยนเป็นใช้งาน (ACTIVE)");
       setIsDisbursementConfirmOpen(false);
