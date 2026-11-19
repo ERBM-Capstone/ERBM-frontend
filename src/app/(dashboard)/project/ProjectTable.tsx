@@ -75,20 +75,20 @@ export default function ProjectTable({ projects, isLoading, error, onRetry }: Pr
 function ProjectRow({ project }: { project: Project }) {
   return (
     <tr className="border-b border-border transition-colors hover:bg-surface/60">
-      <td className="py-5 pr-3 align-top text-xs font-medium whitespace-nowrap">{project.project_code}</td>
-      <td className="min-w-48 max-w-80 px-3 py-5 align-top"><p className="line-clamp-2 font-medium leading-5" title={project.name}>{project.name}</p></td>
-      <td className="break-words px-3 py-5 align-top">{project.pm.first_name} {project.pm.last_name.charAt(0)}.</td>
-      <td className="break-words px-3 py-5 align-top">{project.pc ? `${project.pc.first_name} ${project.pc.last_name.charAt(0)}.` : <span className="text-text-secondary">—</span>}</td>
-      <td className="px-3 py-5 align-top">
+      <td className="py-5 pr-3 align-middle text-xs font-medium whitespace-nowrap">{project.project_code}</td>
+      <td className="min-w-48 max-w-80 px-3 py-5 align-middle"><p className="line-clamp-2 font-medium leading-5" title={project.name}>{project.name}</p></td>
+      <td className="break-words px-3 py-5 align-middle">{project.pm.first_name} {project.pm.last_name.charAt(0)}.</td>
+      <td className="break-words px-3 py-5 align-middle">{project.pc ? `${project.pc.first_name} ${project.pc.last_name.charAt(0)}.` : <span className="text-text-secondary">—</span>}</td>
+      <td className="px-3 py-5 align-middle">
         <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${project.status === "ACTIVE" ? "bg-status-active-bg text-status-active-text" : "bg-status-closed-bg text-status-closed-text"}`}>
           <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${project.status === "ACTIVE" ? "bg-success" : "bg-neutral"}`} />{project.status === "ACTIVE" ? "ใช้งาน" : "ปิด"}
         </span>
       </td>
-      <td className="px-3 py-5 align-top">
-        {project.active_advance === undefined ? <span className="text-xs text-text-secondary">ไม่พร้อมใช้งาน</span> : project.active_advance ? <div><p className="text-xs text-text-secondary">มีเงินทดรอง</p><p className="mt-1 font-medium tabular-nums">฿{Number(project.active_advance.amount).toLocaleString("th-TH")}</p></div> : <span className="text-xs text-text-secondary">ไม่มี</span>}
+      <td className="px-3 py-5 align-middle">
+        {project.active_advance === undefined ? <span className="text-xs text-text-secondary">ไม่พร้อมใช้งาน</span> : project.active_advance ? <span className="whitespace-nowrap text-xs font-medium tabular-nums">เงินทดรอง ฿{Number(project.active_advance.amount).toLocaleString("th-TH")}</span> : <span className="text-xs text-text-secondary">ไม่มี</span>}
       </td>
-      <td className="whitespace-nowrap px-3 py-5 align-top text-xs text-text-secondary">{formatThaiDate(project.start_date)}</td>
-      <td className="py-3 pl-3 align-top">
+      <td className="whitespace-nowrap px-3 py-5 align-middle text-xs text-text-secondary">{formatThaiDate(project.start_date)}</td>
+      <td className="py-3 pl-3 align-middle">
         <Link href={`/project/${project.id}`} aria-label={`ดูโครงการ ${project.project_code}`} title="ดูรายละเอียดโครงการ" className="icon-button"><LuEye size={18} aria-hidden /></Link>
       </td>
     </tr>
