@@ -14,7 +14,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const authorization = req.headers.get("authorization");
   try {
-    const response = await fetch(`${BACKEND_URL}/api/v1/advances/${id}/confirm-disbursement`, {
+    const response = await fetch(`${BACKEND_URL}/api/v1/advances/${id}/disburse`, {
       method: "POST",
       headers: authorization ? { Authorization: authorization } : {},
     });
